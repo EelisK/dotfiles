@@ -47,8 +47,6 @@
         "Read(**/*.cer)"
         "Read(**/*.crt)"
         "Read(**/.ssh/**)"
-        "Read(**/*secret*)"
-        "Read(**/*credential*)"
         "Read(**/.aws/credentials)"
         "Edit(**/.env*)"
         "Edit(**/*.pem)"
