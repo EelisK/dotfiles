@@ -1,0 +1,2 @@
+(?i)invariants?
+(?i)(re)?wir(e|es|ed|ing)
