@@ -21,6 +21,11 @@ local options = {
     shfmt = {
       prepend_args = { "-i", "4" },
     },
+    golangci_fmt = {
+      command = "golangci-lint",
+      args = { "fmt", "--stdin" },
+      stdin = true,
+    },
     ruff_import = {
       command = "ruff",
       stdin = false,
@@ -56,7 +61,7 @@ local options = {
         return { "isort", "black" }
       end
     end,
-    go = { "goimports", "gofmt" },
+    go = { "goimports", "gofmt", "golangci_fmt" },
     terraform = { "terraform_fmt", "tfsec" },
     jinja = { "prettier" },
     ruby = { "rubocop", "solargraph" },
