@@ -1,3 +1,33 @@
+local function linguist_generated_ignore_args(opts)
+  local cwd = opts.cwd or vim.uv.cwd()
+  local files = vim.system({ "git", "ls-files", "-z" }, { cwd = cwd }):wait()
+  if files.code ~= 0 then
+    return {}
+  end
+  local attrs = vim
+    .system({ "git", "check-attr", "-z", "--stdin", "linguist-generated" }, { cwd = cwd, stdin = files.stdout })
+    :wait()
+  if attrs.code ~= 0 then
+    return {}
+  end
+
+  local fields = vim.split(attrs.stdout, "\0", { plain = true })
+  local patterns = {}
+  for i = 1, #fields - 2, 3 do
+    local value = fields[i + 2]
+    if value == "set" or value == "true" then
+      table.insert(patterns, "/" .. fields[i]:gsub("[%[%]*?!#\\]", "\\%0"))
+    end
+  end
+  if #patterns == 0 then
+    return {}
+  end
+
+  local ignore_file = vim.fn.tempname()
+  vim.fn.writefile(patterns, ignore_file)
+  return { "--ignore-file", ignore_file }
+end
+
 return {
   "nvim-telescope/telescope.nvim",
   dependencies = { "nvim-treesitter/nvim-treesitter" },
@@ -26,6 +56,9 @@ return {
     pickers = {
       colorscheme = {
         enable_preview = true,
+      },
+      live_grep = {
+        additional_args = linguist_generated_ignore_args,
       },
     },
     defaults = {
